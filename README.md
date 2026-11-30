@@ -1,7 +1,7 @@
 # Photino.FluentBlazor
 
 ## Description
-This is a C# project template for the create [Photino.net](https://www.tryphotino.io/) desktop application with using [FluentUI.Blazor](https://www.fluentui-blazor.net/).
+This is a C# project template for the create [PhotinoX.Blazor](https://github.com/ivanvoyager/PhotinoX.Blazor) desktop application with using [FluentUI.Blazor](https://www.fluentui-blazor.net/).
 
 ### Prerequisites
 .Net SDK 10.0

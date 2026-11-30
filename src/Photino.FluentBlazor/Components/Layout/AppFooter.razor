@@ -1,0 +1,39 @@
+@using Microsoft.Extensions.Localization
+@using Photino.FluentBlazor.Services.Interfaces
+@inject IAppStateService appStateService
+@inject IStringLocalizer<AppFooter> localizer
+@inject IAppStateService appStateService
+@implements IDisposable
+
+<div style="display: flex">
+    <FluentLink Href="https://www.fluentui-blazor.net" Target="LinkTarget.Blank"
+                IconEnd="@(new Icons.Regular.Size16.ArrowExit())">
+        @localizer["Documentation"]
+    </FluentLink>
+    <FluentSpacer />
+    <FluentLink Href="https://learn.microsoft.com/en-us/aspnet/core/blazor" Target="LinkTarget.Blank"
+                IconEnd="@(new Icons.Regular.Size16.ArrowExit())">
+        @localizer["About"]
+    </FluentLink>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        appStateService.CultureChanged += OnCultureChanged;
+    }
+
+    private void OnCultureChanged(System.Globalization.CultureInfo culture)
+    {
+        _ = InvokeAsync(() =>
+        {
+            AppCultures.ApplyCulture(culture);
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        appStateService.CultureChanged -= OnCultureChanged;
+    }
+}

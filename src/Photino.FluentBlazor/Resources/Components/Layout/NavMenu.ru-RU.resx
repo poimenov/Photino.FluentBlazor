@@ -9,7 +9,4 @@
     <data name="Weather" xml:space="preserve">
         <value>Погодa</value>
     </data>
-    <data name="Settings" xml:space="preserve">
-        <value>Настройки</value>
-    </data>
 </root>

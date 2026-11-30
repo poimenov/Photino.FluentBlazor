@@ -1,9 +1,11 @@
 ﻿@page "/weather"
-@attribute [StreamRendering]
 @using Microsoft.Extensions.Localization
-@using Microsoft.Extensions.Logging
+@using Photino.FluentBlazor.Services.Interfaces
+@inject IAppStateService appStateService
 @inject IStringLocalizer<Weather> localizer
-@inject ILogger<Weather> logger
+@inject IAppStateService appStateService
+@implements IDisposable
+@inject HttpClient Http
 
 <h1>@localizer["Header"]</h1>
 
@@ -15,12 +17,13 @@
 }
 else
 {
-    <!-- This page is rendered in SSR mode, so the FluentDataGrid component does not offer any interactivity (like sorting). -->
     <FluentDataGrid Id="weathergrid" Items="@forecasts" GridTemplateColumns="1fr 1fr 1fr 2fr" TGridItem="WeatherForecast">
-        <PropertyColumn Title="@localizer["Date"]" Property="@(c => c!.Date)" Align="Align.Start" />
-        <PropertyColumn Title="@localizer["TempC"]" Property="@(c => c!.TemperatureC)" Align="Align.Center" />
-        <PropertyColumn Title="@localizer["TempF"]" Property="@(c => c!.TemperatureF)" Align="Align.Center" />
-        <PropertyColumn Title="@localizer["Summary"]" Property="@(c => c!.Summary)" Align="Align.End" />
+        <PropertyColumn Title="@localizer["Date"]" Property="@(c => c!.Date)" Align="DataGridCellAlignment.Start" />
+        <PropertyColumn Title="@localizer["TempC"]" Property="@(c => c!.TemperatureC)"
+                        Align="DataGridCellAlignment.Center" />
+        <PropertyColumn Title="@localizer["TempF"]" Property="@(c => c!.TemperatureF)"
+                        Align="DataGridCellAlignment.Center" />
+        <PropertyColumn Title="@localizer["Summary"]" Property="@(c => c!.Summary)" Align="DataGridCellAlignment.End" />
     </FluentDataGrid>
 }
 
@@ -29,26 +32,32 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        // Simulate asynchronous loading to demonstrate streaming rendering
-        await Task.Delay(500);
-
-        var startDate = DateOnly.FromDateTime(DateTime.Now);
-        var summaries = new[] { "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering",
-"Scorching" };
-        forecasts = Enumerable.Range(1, 5).Select(index => new WeatherForecast
-        {
-            Date = startDate.AddDays(index),
-            TemperatureC = Random.Shared.Next(-20, 55),
-            Summary = summaries[Random.Shared.Next(summaries.Length)]
-        }).AsQueryable();
-        logger.LogInformation("Weather data loaded.");
+        forecasts = (await Http.GetFromJsonAsync<List<WeatherForecast>>("sample-data/weather.json"))!.AsQueryable();
+        appStateService.CultureChanged += OnCultureChanged;
     }
 
-    private class WeatherForecast
+    public class WeatherForecast
     {
         public DateOnly Date { get; set; }
+
         public int TemperatureC { get; set; }
+
         public string? Summary { get; set; }
+
         public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+    }
+
+    private void OnCultureChanged(System.Globalization.CultureInfo culture)
+    {
+        _ = InvokeAsync(() =>
+        {
+            AppCultures.ApplyCulture(culture);
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        appStateService.CultureChanged -= OnCultureChanged;
     }
 }

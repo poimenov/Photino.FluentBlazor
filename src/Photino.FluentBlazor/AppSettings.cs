@@ -14,14 +14,16 @@ public class AppSettings
         get => _appDataPath;
         set => _appDataPath = value;
     }
-    public void Save()
+    public async Task SaveAsync(CancellationToken cancellationToken = default)
     {
         string filePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, JSON_FILE_NAME);
+
         if (File.Exists(filePath))
         {
             var options = new JsonSerializerOptions { WriteIndented = true };
-            string jsonString = JsonSerializer.Serialize(this, options);
-            File.WriteAllText(filePath, jsonString);
+
+            await using FileStream createStream = File.Create(filePath);
+            await JsonSerializer.SerializeAsync(createStream, this, options, cancellationToken);
         }
     }
 }

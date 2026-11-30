@@ -1,27 +1,36 @@
-﻿@using Microsoft.FluentUI.AspNetCore.Components.Icons.Regular
-@using Microsoft.Extensions.Localization
+﻿@using Microsoft.Extensions.Localization
+@using Photino.FluentBlazor.Services.Interfaces
+@inject IAppStateService appStateService
+@inject IStringLocalizer<NavMenu> localizer
+@inject IAppStateService appStateService
+@implements IDisposable
 
-@inject IStringLocalizer<NavMenu> Localizer
-<div class="navmenu">
-    <nav class="sitenav" aria-labelledby="main-menu">
-        <FluentNavMenu Id="main-menu" Collapsible="true" Width="200" Title="Navigation menu" @bind-Expanded="expanded"
-            CustomToggle="true">
-            <FluentNavLink Href="/" Match="NavLinkMatch.All" Icon="@(new Size20.Home())" IconColor="Color.Accent">
-                @Localizer["Home"]
-            </FluentNavLink>
-            <FluentNavLink Href="counter" Icon="@(new Size20.NumberSymbolSquare())" IconColor="Color.Accent">
-                @Localizer["Counter"]
-            </FluentNavLink>
-            <FluentNavLink Href="weather" Icon="@(new Size20.WeatherPartlyCloudyDay())" IconColor="Color.Accent">
-                @Localizer["Weather"]
-            </FluentNavLink>
-            <FluentNavLink Href="settings" Icon="@(new Size20.Settings())" IconColor="Color.Accent">
-                @Localizer["Settings"]
-            </FluentNavLink>
-        </FluentNavMenu>
-    </nav>
-</div>
+<FluentNav Id="main-menu" Width="260px">
+    <FluentNavItem Href="/" Match="NavLinkMatch.All" IconRest="@(new Icons.Regular.Size20.Home())"
+                   IconActive="@(new Icons.Filled.Size20.Home())">@localizer["Home"]</FluentNavItem>
+    <FluentNavItem Href="counter" IconRest="@(new Icons.Regular.Size20.NumberSymbolSquare())"
+                   IconActive="@(new Icons.Filled.Size20.NumberSymbolSquare())">@localizer["Counter"]</FluentNavItem>
+    <FluentNavItem Href="weather" IconRest="@(new Icons.Regular.Size20.WeatherPartlyCloudyDay())"
+                   IconActive="@(new Icons.Filled.Size20.WeatherPartlyCloudyDay())">@localizer["Weather"]</FluentNavItem>
+</FluentNav>
 
 @code {
-    private bool expanded = true;
+    protected override void OnInitialized()
+    {
+        appStateService.CultureChanged += OnCultureChanged;
+    }
+
+    private void OnCultureChanged(System.Globalization.CultureInfo culture)
+    {
+        _ = InvokeAsync(() =>
+        {
+            AppCultures.ApplyCulture(culture);
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        appStateService.CultureChanged -= OnCultureChanged;
+    }
 }

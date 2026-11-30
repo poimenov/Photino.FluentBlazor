@@ -1,7 +1,32 @@
 ﻿@page "/"
 @using Microsoft.Extensions.Localization
+@using Photino.FluentBlazor.Services.Interfaces
+@inject IAppStateService appStateService
 @inject IStringLocalizer<Home> localizer
+@inject IAppStateService appStateService
+@implements IDisposable
 
 <h1>@localizer["Header"]</h1>
 
 @localizer["Text"]
+
+@code {
+    protected override void OnInitialized()
+    {
+        appStateService.CultureChanged += OnCultureChanged;
+    }
+
+    private void OnCultureChanged(System.Globalization.CultureInfo culture)
+    {
+        _ = InvokeAsync(() =>
+        {
+            AppCultures.ApplyCulture(culture);
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        appStateService.CultureChanged -= OnCultureChanged;
+    }
+}

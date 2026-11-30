@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <data name="Header" xml:space="preserve">
+        <value>Настройки</value>
+    </data>
+    <data name="Theme" xml:space="preserve">
+        <value>Переключить тему</value>
+    </data>
+    <data name="Color" xml:space="preserve">
+        <value>Цвет</value>
+    </data>
+    <data name="Language" xml:space="preserve">
+        <value>Язык</value>
+    </data>
+    <data name="Blue" xml:space="preserve">
+        <value>Синий</value>
+    </data>
+    <data name="Indigo" xml:space="preserve">
+        <value>Индиго</value>
+    </data>
+    <data name="Teal" xml:space="preserve">
+        <value>Бирюзовый</value>
+    </data>
+    <data name="Cyan" xml:space="preserve">
+        <value>Сине-зелёный</value>
+    </data>
+    <data name="Purple" xml:space="preserve">
+        <value>Фиолетовый</value>
+    </data>
+    <data name="Pink" xml:space="preserve">
+        <value>Розовый</value>
+    </data>
+    <data name="Green" xml:space="preserve">
+        <value>Зеленый</value>
+    </data>
+    <data name="Gold" xml:space="preserve">
+        <value>Золотой</value>
+    </data>
+    <data name="Orange" xml:space="preserve">
+        <value>Оранжевый</value>
+    </data>
+    <data name="Red" xml:space="preserve">
+        <value>Красный</value>
+    </data>
+</root>

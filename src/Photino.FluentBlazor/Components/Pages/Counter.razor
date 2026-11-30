@@ -1,20 +1,43 @@
 ﻿@page "/counter"
 @using Microsoft.Extensions.Localization
+@using Photino.FluentBlazor.Services.Interfaces
+@inject IAppStateService appStateService
 @inject IStringLocalizer<Counter> localizer
+@inject IAppStateService appStateService
+@implements IDisposable
 
 <h1>@localizer["Header"]</h1>
 
-<div role="status" style="padding-bottom: 1em;">
-    @localizer["CurrentCount"]: <FluentBadge Appearance="Appearance.Neutral">@currentCount</FluentBadge>
+<div role="status" style="display: flex; align-items: center; gap: 12px; padding-bottom: 1em;">
+    @localizer["CurrentCount"]:
+    <FluentBadge Shape="BadgeShape.Rounded" Content="@($"{currentCount}")" />
 </div>
 
-<FluentButton Appearance="Appearance.Accent" @onclick="IncrementCount">@localizer["ClickMe"]</FluentButton>
-
+<FluentButton Appearance="ButtonAppearance.Primary" OnClick="@IncrementCount">@localizer["ClickMe"]</FluentButton>
 @code {
     private int currentCount = 0;
 
     private void IncrementCount()
     {
         currentCount++;
+    }
+
+    protected override void OnInitialized()
+    {
+        appStateService.CultureChanged += OnCultureChanged;
+    }
+
+    private void OnCultureChanged(System.Globalization.CultureInfo culture)
+    {
+        _ = InvokeAsync(() =>
+        {
+            AppCultures.ApplyCulture(culture);
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        appStateService.CultureChanged -= OnCultureChanged;
     }
 }

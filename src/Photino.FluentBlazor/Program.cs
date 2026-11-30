@@ -1,5 +1,7 @@
 using System.Drawing;
 using System.Globalization;
+using log4net.Config;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -9,7 +11,6 @@ using Photino.Blazor;
 using Photino.FluentBlazor.Components;
 using Photino.FluentBlazor.Services;
 using Photino.FluentBlazor.Services.Interfaces;
-using log4net.Config;
 
 namespace Photino.FluentBlazor;
 
@@ -17,10 +18,11 @@ public class Program
 {
     private const string DATA_DIRECTORY = "DATA_DIRECTORY";
     private const int HTTP_CLIENT_TIMEOUT_SECONDS = 300; // 5 minutes    
+
     [STAThread]
     public static void Main(string[] args)
     {
-        var builder = PhotinoBlazorAppBuilder.CreateDefault(args);
+        var builder = PhotinoBlazorApp.CreateBuilder(args);
 
         // Add services to the container.
         builder.Services.AddFluentUIComponents();
@@ -28,7 +30,8 @@ public class Program
         {
             logging.ClearProviders().AddLog4Net();
         });
-        builder.RootComponents.Add<App>("app");
+        builder.RootComponents.Add<App>("#app");
+        builder.RootComponents.Add<HeadOutlet>("head::after");
 
         //add json configuration
         var configuration = new ConfigurationBuilder().AddJsonFile(AppSettings.JSON_FILE_NAME, optional: true, reloadOnChange: false).Build();
@@ -49,15 +52,13 @@ public class Program
             };
             return client;
         });
-        builder.Services.AddTransient<IPlatformService, PlatformService>();
-        builder.Services.AddTransient<IProcessService, ProcessService>();
-        builder.Services.AddTransient<ILinkOpeningService, LinkOpeningService>();
+        builder.Services.AddSingleton<IAppStateService, AppStateService>();
 
         var cilture = AppCultures.Cultures.FirstOrDefault(x => x.ToString() == configuration.GetSection("DefaultLanguage").Value);
         CultureInfo.DefaultThreadCurrentCulture = (cilture != null) ? cilture : AppCultures.DefaultCulture;
         CultureInfo.DefaultThreadCurrentUICulture = (cilture != null) ? cilture : AppCultures.DefaultCulture;
 
-        var app = builder.Build();
+        using var app = builder.Build();
         var logger = app.Services.GetRequiredService<ILogger<Program>>();
         logger.LogInformation("Application starting...");
 
@@ -95,7 +96,7 @@ public class Program
         }
 
         // Set default culture
-        var culture = AppCultures.Cultures.FirstOrDefault(x => x.ToString() == settings.DefaultLanguage)
+        var culture = AppCultures.Cultures.FirstOrDefault(x => x.TextInfo.CultureName == settings.DefaultLanguage)
             ?? AppCultures.DefaultCulture;
 
         CultureInfo.DefaultThreadCurrentCulture = culture;
@@ -114,17 +115,23 @@ public class Program
         }
         // customize window
         app.MainWindow
-            .SetSize(new Size(800, 500))
-            .SetIconFile("wwwroot/favicon.ico")
+            .SetSize(new Size(800, 600))
+            .SetIconFile("wwwroot/images/favicon.ico")
             .SetTitle(AppSettings.APPLICATION_NAME);
 
         AppDomain.CurrentDomain.UnhandledException += (sender, error) =>
             {
-                var ex = (Exception)error.ExceptionObject;
-                app.Services.GetRequiredService<ILogger<Program>>().LogError(ex, ex.Message);
-                app.MainWindow.ShowMessage("Fatal exception", error.ExceptionObject.ToString());
+                var ex = error.ExceptionObject as Exception;
+                if (ex != null)
+                {
+                    logger.LogError(ex, "Unhandled exception: {Message}", ex.Message);
+                    app.MainWindow.ShowMessage("Fatal exception", ex.Message);
+                }
+                else
+                {
+                    logger.LogError("Unhandled exception: {ExceptionObject}", error.ExceptionObject);
+                }
             };
-
 
         app.Run();
     }
